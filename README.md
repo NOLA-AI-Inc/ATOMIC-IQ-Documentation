@@ -7,7 +7,8 @@ service and browser interface for local self-hosting, built from
 (`ATOMIC_ENGINE=atomiciq`). On macOS it runs as a native menu-bar application
 (**AtomicIQ.app**); on Windows it ships as a native desktop app installed
 from an `.exe` package with a bundled backend and `llama.cpp` runtime. On
-Linux it runs as a Docker Compose stack with a `llama.cpp` sidecar.
+Linux it installs from a Debian package on Debian 12 and Ubuntu 24.04, or runs
+as a Docker Compose stack with a `llama.cpp` sidecar.
 
 > Last verified: 2026-10-07 against AtomicIQ built from AtomicAppBuilder
 > `main`. An edition may hide features that are not licensed or permitted for
@@ -31,7 +32,8 @@ Linux it runs as a Docker Compose stack with a `llama.cpp` sidecar.
 |---|---|
 | macOS | Apple Silicon (M-series), macOS 12+, at least 8 GB of unified memory. Inference runs against an external `llama.cpp` server attached over loopback (Metal-accelerated), not an in-process PyTorch/MLX model. |
 | Windows | 64-bit Windows; install the `AtomicIQ_<version>_x64-setup.exe` package. Setup includes the Microsoft Visual C++ runtime prerequisite. Internet access is needed for WebView2 setup if missing and first-launch model downloads. |
-| Linux | Docker + Docker Compose plugin. An NVIDIA GPU is recommended for the `llama.cpp` sidecar; AMD GPUs are not supported. |
+| Linux (Debian package) | 64-bit (x64) Debian 12 or Ubuntu 24.04. Inference runs on the CPU. Internet access is needed for first-launch model downloads. |
+| Linux (Docker Compose) | Docker + Docker Compose plugin. An NVIDIA GPU is recommended for the `llama.cpp` sidecar; AMD GPUs are not supported. |
 
 CPU-only inference works for evaluation in the Linux Docker stack (drop the GPU
 reservation and use a non-CUDA `llama.cpp` image) but is not recommended for
@@ -84,7 +86,11 @@ automatically. The local API is available at `http://127.0.0.1:8880` by
 default. See [Using AtomicIQ on Windows](app-guide-windows.md) for setup and
 local log paths.
 
-On Linux, AtomicIQ runs as a Docker Compose stack
+On Linux with the Debian package, run `atomiciq`. It opens the interface at
+`http://127.0.0.1:8880` by default. See
+[Using AtomicIQ on Linux](app-guide-linux.md).
+
+With Docker Compose on Linux, AtomicIQ runs as a stack
 (`atk-ee` plus a `llama-server` sidecar) and publishes the API on
 `http://localhost:8880` by default — there is no `launcher_ports.env` to read.
 Use `docker compose logs -f atk-ee` to watch startup.

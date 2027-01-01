@@ -1,13 +1,48 @@
 # Using AtomicIQ on Linux
 
-Docker Compose install, startup, and local file details for Linux, which runs
-AtomicIQ as a Docker Compose stack. For the shared application walkthrough
+Install, startup, and local file details for Linux. Use the Debian package on
+a Debian 12 or Ubuntu 24.04 computer. Use Docker Compose on a server, on other
+distributions, or for NVIDIA GPU inference. For the shared application walkthrough
 (Chat, Library, Validator, Marketplace, Curator, Account, Settings), see
 [Using AtomicIQ](app-guide.md). For Windows, see
-[Using AtomicIQ on Windows](app-guide-windows.md) — today it uses the same
-Docker Compose stack described here, with a native app in preview.
+[Using AtomicIQ on Windows](app-guide-windows.md).
 
 ## Install
+
+### Debian and Ubuntu package
+
+Requires 64-bit (x64) Debian 12 or Ubuntu 24.04. The package includes the app,
+its Python runtime, and a CPU build of `llama.cpp`. It does not use a GPU.
+Allow about 3 GB of free disk space for the app, plus several GB for the models
+and space for source documents.
+
+1. Download the latest `.deb` package from
+   [downloads.nola-ai.app/debian](https://downloads.nola-ai.app/debian).
+2. In the directory that contains the download, install it with APT, which also
+   installs the system libraries it needs:
+
+   ```bash
+   sudo apt install ./atomiciq_*_amd64.deb
+   ```
+3. Start AtomicIQ as your regular user, not as root:
+
+   ```bash
+   atomiciq
+   ```
+
+   Or choose **AtomicIQ** from the applications menu, which opens a terminal
+   for the running app.
+
+The first launch downloads the models into `~/ATK/models`, so it needs internet
+access and can take several minutes. AtomicIQ then opens
+`http://127.0.0.1:8880` in your browser.
+
+To update, close AtomicIQ, download the newer `.deb`, and install it the same
+way. Keep only the newer file in the directory, or type its full name.
+`sudo apt remove atomiciq` removes the app and keeps your configuration,
+corpus, and models in `~/ATK`.
+
+### Docker Compose
 
 Requires Docker and the Docker Compose plugin. An NVIDIA GPU is recommended
 for the `llama.cpp` sidecar; AMD GPUs are not supported. Install the NVIDIA
@@ -131,6 +166,10 @@ in the app container.
 
 ## License and third-party notices
 
+The Debian package installs the license agreement at
+`/usr/share/doc/atomiciq/LICENSE.md` and the dependency inventory at
+`/usr/share/doc/atomiciq/third-party-licenses.json`.
+
 The application image includes the ATOMICIQ single-machine,
 non-distribution license agreement and generated third-party notices at
 `/app/LICENSE`. This file is included directly in the image layers; it does
@@ -159,10 +198,24 @@ models are subject to their own licenses.
 
 ## Start and reopen the interface
 
+### Debian and Ubuntu package
+
+Run `atomiciq`, or choose **AtomicIQ** from the applications menu. Choosing the
+menu entry again keeps the running app. To stop AtomicIQ, press Ctrl+C in its
+terminal or close that terminal.
+
+If port `8880` is in use, choose another:
+
+```bash
+community__api_port=8881 atomiciq
+```
+
+### Docker Compose
+
 The compose stack runs two containers: `atk-ee` (the app) and `llama-server`
 (the `llama.cpp` sidecar that serves chat/task inference).
 
-After the initial install above, run `docker compose up -d` from the project
+After the initial install, run `docker compose up -d` from the project
 directory any time to (re)start the stack, then open `http://localhost:8880`
 once `docker compose logs -f atk-ee` reports the service healthy. The
 published port is fixed by `docker-compose.yml` (override with the
@@ -170,6 +223,14 @@ published port is fixed by `docker-compose.yml` (override with the
 file to read.
 
 ## Local files
+
+### Debian and Ubuntu package
+
+AtomicIQ keeps its files in `~/ATK`: configuration in `config.env`, models in
+`models/`, and logs in `atk.log` and `llama-server.log`. The embedded corpus
+store is in `iq-stores/`.
+
+### Docker Compose
 
 The Docker Compose deployment keeps runtime state in the bind-mounted `data/`
 directory next to your `docker-compose.yml`: downloaded models under

@@ -38,9 +38,12 @@ can take several minutes. Inspect `%LOCALAPPDATA%\ATK\logs\atk.log`,
 The default interface URL is `http://127.0.0.1:8880/`. If the launcher reports
 that port `8880` is in use, close the conflicting service and relaunch AtomicIQ.
 
-On Linux, AtomicIQ runs as a Docker Compose stack and
-does not open a browser itself. Check container status and logs for both
-services instead:
+On Linux with the Debian package, read the terminal that runs `atomiciq`, and
+`~/ATK/atk.log` and `~/ATK/llama-server.log`. The first launch downloads models,
+which can take several minutes. Then open `http://127.0.0.1:8880/` manually.
+
+With Docker Compose on Linux, AtomicIQ does not open a browser itself. Check
+container status and logs for both services instead:
 
 ```bash
 docker compose ps
@@ -82,16 +85,17 @@ curl -sS --max-time 5 http://localhost:8880/v1/health
 If it fails:
 
 1. On macOS, confirm the menu-bar app is running; on Windows, confirm the
-  installed AtomicIQ desktop app is running; on Linux, confirm the `atk-ee`
+  installed AtomicIQ desktop app is running; on Linux, confirm the terminal
+  running `atomiciq` is open or, with Docker Compose, that the `atk-ee`
   container is running with `docker compose ps`.
 2. On macOS, re-read `launcher_ports.env`; do not assume port `8880`. On
   Windows the port is `8880` by default; on Linux it is `8880` unless you
-  changed `.env`.
+  set another port.
 3. Inspect the end of `atk.log` (macOS), the files under
-  `%LOCALAPPDATA%\ATK\logs\` (Windows), or
-  `docker compose logs --tail 100 atk-ee` (Linux) for a startup or port error.
-4. Quit and relaunch the app (macOS/Windows) or use
-  `docker compose restart atk-ee` (Linux) after preserving useful error details.
+  `%LOCALAPPDATA%\ATK\logs\` (Windows), `~/ATK/atk.log` (Debian package), or
+  `docker compose logs --tail 100 atk-ee` (Docker Compose) for a startup or port error.
+4. Quit and relaunch the app (macOS, Windows, or Debian package) or use
+  `docker compose restart atk-ee` (Docker Compose) after preserving useful error details.
 5. Confirm security software or a firewall is not blocking loopback
    connections.
 
@@ -104,9 +108,9 @@ itself returns `200`.
 - On a first run, wait for the GGUF download to finish (see "The app does not
   open a browser" above); this can take several minutes depending on
   connection speed.
-- On macOS and Windows, confirm the bundled `llama.cpp` sidecar has started
-  a process listening on `127.0.0.1:8100`.
-- On Linux, confirm the `llama-server` container is running and
+- On macOS, Windows, and the Debian package, confirm the bundled `llama.cpp`
+  sidecar has started a process listening on `127.0.0.1:8100`.
+- With Docker Compose, confirm the `llama-server` container is running and
   `docker compose logs -f llama-server` shows it serving, not restarting.
 - Confirm `llm__llamacpp_gguf_repo` / `llm__llamacpp_gguf_filename` (or the
   Docker `LLAMACPP_GGUF_REPO` / `LLAMACPP_GGUF_FILENAME` variables) match
@@ -114,8 +118,8 @@ itself returns `200`.
   which file should exist on disk.
 - If `models__allow_hf_model_download=0`, confirm the GGUF and embedding
   model were copied into `~/Library/Application Support/ATK/models/`
-  (macOS), `%LOCALAPPDATA%\ATK\models\` (Windows), or `./data/models/`
-  (Linux Docker) manually.
+  (macOS), `%LOCALAPPDATA%\ATK\models\` (Windows), `~/ATK/models/` (Debian
+  package), or `./data/models/` (Docker Compose) manually.
 
 ## The interface loads but login fails
 
@@ -261,8 +265,15 @@ configuration, local paths, and user details before sharing it.
 
 ## Find logs and configuration on Linux
 
-Runtime state lives in the bind-mounted `data/` directory next to your
-`docker-compose.yml`. There is no `launcher_ports.env` or `atk.log` file to
+With the Debian package, configuration is in `~/ATK/config.env` and logs are in
+`~/ATK/atk.log` and `~/ATK/llama-server.log`:
+
+```bash
+tail -n 100 ~/ATK/atk.log ~/ATK/llama-server.log
+```
+
+With Docker Compose, runtime state lives in the bind-mounted `data/` directory
+next to your `docker-compose.yml`. There is no `launcher_ports.env` or `atk.log` file to
 read directly; use Docker's own tooling instead:
 
 ```bash

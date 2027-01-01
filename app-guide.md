@@ -2,8 +2,8 @@
 
 AtomicIQ combines the local service and its browser interface. On macOS, a
 menu-bar process owns startup and shutdown; on Windows, the installed desktop
-app manages the bundled backend; on Linux, a Docker Compose stack manages
-the services. The web interface provides the working applications on all
+app manages the bundled backend; on Linux, the `atomiciq` command or a Docker
+Compose stack manages the services. The web interface provides the working applications on all
 platforms. Visible applications depend on your license and user permissions.
 
 ## Start and reopen the interface
