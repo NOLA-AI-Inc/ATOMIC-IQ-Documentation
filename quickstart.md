@@ -45,8 +45,8 @@ app and downloaded models plus space for source documents. See
 Use Docker Compose on a server, on other distributions, or for NVIDIA GPU
 inference.
 
-Requires Docker and the Docker Compose plugin. An NVIDIA GPU is recommended
-for the `llama.cpp` sidecar; AMD GPUs are not supported. Install the NVIDIA
+Requires Docker and the Docker Compose plugin. An NVIDIA GPU is recommended;
+AMD GPUs are not supported. Install the NVIDIA
 Container Toolkit (`nvidia-smi` should work inside containers) if you want GPU
 acceleration.
 
@@ -66,12 +66,12 @@ bundled local service and opens the interface automatically once it is healthy.
 
 On Linux with the Debian package, run `atomiciq` as your regular user or choose
 **AtomicIQ** from the applications menu. It opens the interface in your default
-browser. With Docker Compose, once `atk-ee` reports healthy in the compose logs,
-open the interface directly in your browser.
+browser. With Docker Compose, open the interface directly in your browser once
+`http://localhost:8880/v1/health` responds.
 
 The first startup can take several minutes while AtomicIQ initializes its embedded
-corpus store and the `llama.cpp` sidecar downloads its model. Keep the
-menu-bar app (macOS), desktop app (Windows), or terminal or Docker stack (Linux)
+corpus store and downloads its models. Keep the
+menu-bar app (macOS), desktop app (Windows), or terminal or Docker container (Linux)
 running while you use the interface.
 
 The preferred URL is:
@@ -90,7 +90,7 @@ grep '^ATOMIC_API_URL=' "$HOME/Library/Application Support/ATK/launcher_ports.en
 On Windows, the local service uses `http://127.0.0.1:8880` by default. Close
 any conflicting service if AtomicIQ reports that the port is already in use.
 
-On Linux, the Docker Compose stack publishes the API on
+On Linux, Docker Compose publishes the API on
 `http://localhost:8880` by default (override with `ATK_PORT` in `.env`) — there
 is no `launcher_ports.env` to read.
 

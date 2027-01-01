@@ -43,23 +43,30 @@ On Linux with the Debian package, read the terminal that runs `atomiciq`, and
 which can take several minutes. Then open `http://127.0.0.1:8880/` manually.
 
 With Docker Compose on Linux, AtomicIQ does not open a browser itself. Check
-container status and logs for both services instead:
+the container's status and log instead:
 
 ```bash
 docker compose ps
 docker compose logs -f atk-ee
-docker compose logs -f llama-server
 ```
 
-Open `http://localhost:8880` manually once `atk-ee` reports healthy; this
-port is fixed by default (`ATK_PORT` in `.env`) and does not change between
-runs.
+Open `http://localhost:8880` manually once `http://localhost:8880/v1/health`
+responds; this port is fixed by default (`ATK_PORT` in `.env`) and does not
+change between runs.
 
-On a first run, the `llama-server` sidecar will exit and restart repeatedly
-with a "model not found" error until `atk-ee` finishes downloading the
-configured GGUF into the shared `data/` volume. `restart: unless-stopped`
-recovers automatically — use `docker compose logs -f atk-ee` to distinguish
-that expected cold-start download from a genuinely failed process.
+The first start downloads several GB of models into `./data/models`, so Chat is
+not ready right away. Use `docker compose logs -f atk-ee` to follow the
+download. If `docker compose ps` also lists a `llama-server` container, you are
+on the older two-container setup. See
+[Move from the two-container setup](app-guide-linux.md#move-from-the-two-container-setup).
+
+## Library does not open after a Docker update
+
+If `/v1/health` reports `This library needs a supported legacy data migration
+before it can open`, the `data/` directory was made by the older two-container
+setup. The current release cannot open it on Linux. Stop the container with
+`docker compose down`, and follow
+[Move from the two-container setup](app-guide-linux.md#move-from-the-two-container-setup).
 
 ## Health endpoint cannot connect
 
@@ -110,12 +117,11 @@ itself returns `200`.
   connection speed.
 - On macOS, Windows, and the Debian package, confirm the bundled `llama.cpp`
   sidecar has started a process listening on `127.0.0.1:8100`.
-- With Docker Compose, confirm the `llama-server` container is running and
-  `docker compose logs -f llama-server` shows it serving, not restarting.
-- Confirm `llm__llamacpp_gguf_repo` / `llm__llamacpp_gguf_filename` (or the
-  Docker `LLAMACPP_GGUF_REPO` / `LLAMACPP_GGUF_FILENAME` variables) match
-  between the app and the sidecar — a mismatch means the two sides disagree on
-  which file should exist on disk.
+- With Docker Compose, the same sidecar runs inside the `atk-ee` container.
+  Check `docker compose logs --tail 100 atk-ee` and `data/llama-server.log` for
+  a download or startup error.
+- If you set `llm__llamacpp_gguf_repo` or `llm__llamacpp_gguf_filename`, confirm
+  they name a file that exists in that repository.
 - If `models__allow_hf_model_download=0`, confirm the GGUF and embedding
   model were copied into `~/Library/Application Support/ATK/models/`
   (macOS), `%LOCALAPPDATA%\ATK\models\` (Windows), `~/ATK/models/` (Debian
@@ -273,13 +279,13 @@ tail -n 100 ~/ATK/atk.log ~/ATK/llama-server.log
 ```
 
 With Docker Compose, runtime state lives in the bind-mounted `data/` directory
-next to your `docker-compose.yml`. There is no `launcher_ports.env` or `atk.log` file to
-read directly; use Docker's own tooling instead:
+next to your `docker-compose.yml`. Logs are in `data/atk.log` and
+`data/llama-server.log`, and Docker shows the application log too:
 
 ```bash
-docker compose logs --tail 100 atk-ee
-docker compose logs --tail 100 llama-server
 docker compose ps
+docker compose logs --tail 100 atk-ee
+tail -n 100 data/llama-server.log
 ```
 
 Treat this log output as sensitive for the same reasons as the macOS files.

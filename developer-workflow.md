@@ -55,7 +55,7 @@ On macOS, a local companion can read the effective URL from:
 On Windows, launch the installed **AtomicIQ** desktop app to start its bundled
 backend. The local API uses `http://127.0.0.1:8880` by default.
 
-On Linux, the Debian package and the Docker Compose stack both
+On Linux, the Debian package and Docker Compose both
 publish the API on `http://localhost:8880` by default — treat that as fixed
 configuration rather than something to discover.
 

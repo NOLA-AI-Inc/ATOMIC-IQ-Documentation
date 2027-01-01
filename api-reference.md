@@ -33,8 +33,8 @@ Compose `.env` — there is no `launcher_ports.env` to read.
 Treat `/v1/health` as reachability only. Most `/v1/*` routes require an
 authenticated user. The response also carries `inference_server.online`,
 which reflects whether the attached `llama.cpp` server is reachable. The
-macOS, Windows, and Debian package default is `http://127.0.0.1:8100`; the Docker Compose setup uses
-`http://llama-server:8080`. This is a separate signal from the HTTP
+default on every platform is `http://127.0.0.1:8100`; with Docker Compose, that
+address is inside the container. This is a separate signal from the HTTP
 service being up.
 
 ## Authentication choices
