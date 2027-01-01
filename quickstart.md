@@ -27,14 +27,28 @@ Allow a few GB of free disk space for downloaded models plus space for source
 documents. See [Using AtomicIQ on Windows](app-guide-windows.md#install)
 for the full installation steps.
 
-### Linux
+### Linux: Debian 12 or Ubuntu 24.04
 
-Requires Docker and the Docker Compose plugin. An NVIDIA GPU is recommended
-for the `llama.cpp` sidecar; AMD GPUs are not supported. Install the NVIDIA
+Download the [Debian package](https://downloads.nola-ai.app/debian) for 64-bit
+(x64) computers. In the directory that contains the download, run:
+
+```bash
+sudo apt install ./atomiciq_*_amd64.deb
+```
+
+The package runs models on the CPU. Allow several GB of free disk space for the
+app and downloaded models plus space for source documents. See
+[Using AtomicIQ on Linux](app-guide-linux.md#install) for details.
+
+### Linux: Docker Compose
+
+Use Docker Compose on a server, on other distributions, or for NVIDIA GPU
+inference.
+
+Requires Docker and the Docker Compose plugin. An NVIDIA GPU is recommended;
+AMD GPUs are not supported. Install the NVIDIA
 Container Toolkit (`nvidia-smi` should work inside containers) if you want GPU
 acceleration.
-
-### Linux: run the Docker Compose stack
 
 See [Using AtomicIQ on Linux](app-guide-linux.md#install) for the full
 `docker-compose.yml`, `.env`, and first-boot steps. Self-hosting requires accepting the
@@ -50,13 +64,15 @@ browser.
 On Windows, open **AtomicIQ** from the Start menu. The desktop app starts the
 bundled local service and opens the interface automatically once it is healthy.
 
-On Linux, once `atk-ee` reports healthy in the compose logs, open
-the interface directly in your browser.
+On Linux with the Debian package, run `atomiciq` as your regular user or choose
+**AtomicIQ** from the applications menu. It opens the interface in your default
+browser. With Docker Compose, open the interface directly in your browser once
+`http://localhost:8880/v1/health` responds.
 
 The first startup can take several minutes while AtomicIQ initializes its embedded
-corpus store and the `llama.cpp` sidecar downloads its model. Keep the
-menu-bar app (macOS), desktop app (Windows), or Docker stack (Linux) running
-while you use the interface.
+corpus store and downloads its models. Keep the
+menu-bar app (macOS), desktop app (Windows), or terminal or Docker container (Linux)
+running while you use the interface.
 
 The preferred URL is:
 
@@ -74,7 +90,7 @@ grep '^ATOMIC_API_URL=' "$HOME/Library/Application Support/ATK/launcher_ports.en
 On Windows, the local service uses `http://127.0.0.1:8880` by default. Close
 any conflicting service if AtomicIQ reports that the port is already in use.
 
-On Linux, the Docker Compose stack publishes the API on
+On Linux, Docker Compose publishes the API on
 `http://localhost:8880` by default (override with `ATK_PORT` in `.env`) — there
 is no `launcher_ports.env` to read.
 
